@@ -14,7 +14,7 @@ func New(db *sql.DB, secret string)(*App,error){
 func(a *App)Handler()http.Handler{return a.recoverMiddleware(a.logMiddleware(a.mux))}
 func(a *App)routes(){
  a.mux.Handle("GET /static/",http.StripPrefix("/static/",http.FileServer(http.Dir("web/static"))))
- a.mux.HandleFunc("GET /ping",func(w http.ResponseWriter,r *http.Request){w.WriteHeader(200);_,_=w.Write([]byte("pong"))})
+ a.mux.HandleFunc("/ping",func(w http.ResponseWriter,r *http.Request){if r.Method!=http.MethodGet{w.Header().Set("Allow",http.MethodGet);http.Error(w,"Метод не поддерживается",http.StatusMethodNotAllowed);return};w.WriteHeader(http.StatusOK);_,_=w.Write([]byte("pong"))})
  a.mux.HandleFunc("GET /about",a.about)
  a.mux.HandleFunc("GET /register",a.registerPage);a.mux.HandleFunc("POST /register",a.register)
  a.mux.HandleFunc("GET /login",a.loginPage);a.mux.HandleFunc("POST /login",a.login)
