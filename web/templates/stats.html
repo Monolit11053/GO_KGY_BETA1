@@ -1,1 +1,6 @@
-{{template "layout-start" .}}<h1>Статистика расходов</h1><section class="panel"><h2>По категориям</h2><div id="category-stats" class="stats-list">Загрузка…</div></section><section class="panel"><h2>По месяцам</h2><label>Год<input id="year" type="number" min="2000" max="2100" value=""></label><div id="month-stats" class="stats-list">Загрузка…</div></section><script src="/static/stats.js"></script>{{template "layout-end" .}}
+{{template "layout-start" .}}
+<h1>Статистика расходов</h1>
+<section class="panel"><h2>Расходы по категориям</h2><canvas id="category-chart" height="180"></canvas><div id="category-stats" class="stats-list" aria-live="polite"></div></section>
+<section class="panel"><h2>Расходы по месяцам</h2><label>Год<input id="year" type="number" min="2000" max="2100" value=""></label><canvas id="month-chart" height="180"></canvas><div id="month-stats" class="stats-list" aria-live="polite"></div></section>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script><script src="/static/stats.js"></script>
+{{template "layout-end" .}}
