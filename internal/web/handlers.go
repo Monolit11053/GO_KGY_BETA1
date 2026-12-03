@@ -72,7 +72,7 @@ func (a *App) editExpensePage(w http.ResponseWriter,r *http.Request) {
 	var e expense
 	err=a.db.QueryRow("SELECT id,amount,description,expense_date,category_id FROM expenses WHERE id=? AND user_id=?",id,u.ID).Scan(&e.ID,&e.Amount,&e.Description,&e.Date,&e.CategoryID)
 	if err!=nil{a.notFound(w,r);return};cats,_:=a.categories(u.ID)
-	a.render(w,"edit.html",map[string]any{"Title":"Изменить расход","Expense":e,"Categories":cats})
+	a.render(w,"edit.html",map[string]any{"Title":"Изменить расход","User":u,"Expense":e,"Categories":cats})
 }
 
 func (a *App) updateExpense(w http.ResponseWriter,r *http.Request) {
@@ -93,7 +93,7 @@ func (a *App) deleteExpense(w http.ResponseWriter,r *http.Request) {
 	_,err=a.db.Exec("DELETE FROM expenses WHERE id=? AND user_id=?",id,u.ID);if err!=nil{a.renderError(w,500,"Не удалось удалить расход");return};http.Redirect(w,r,"/",http.StatusSeeOther)
 }
 
-func (a *App) statsPage(w http.ResponseWriter,r *http.Request) { a.render(w,"stats.html",map[string]any{"Title":"Статистика"}) }
+func (a *App) statsPage(w http.ResponseWriter,r *http.Request) { a.render(w,"stats.html",map[string]any{"Title":"Статистика","User":userFrom(r.Context())}) }
 
 func (a *App) statsByCategory(w http.ResponseWriter,r *http.Request) {
 	u:=userFrom(r.Context());rows,err:=a.db.Query("SELECT COALESCE(c.name,'Без категории'),SUM(e.amount) FROM expenses e LEFT JOIN categories c ON c.id=e.category_id WHERE e.user_id=? GROUP BY c.name ORDER BY SUM(e.amount) DESC",u.ID)
