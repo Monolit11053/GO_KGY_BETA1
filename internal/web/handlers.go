@@ -46,7 +46,7 @@ func (a *App) index(w http.ResponseWriter, r *http.Request) {
 		if err := rows.Scan(&e.ID,&e.Amount,&e.Description,&e.Date,&e.CategoryID,&e.Category); err != nil { a.renderError(w,500,"Ошибка чтения записи"); return }
 		items=append(items,e)
 	}
-	a.render(w,"index.html",map[string]any{"Title":"Мои расходы","User":u,"Expenses":items,"Categories":cats,"Filter":q})
+	a.render(w,"index.html",map[string]any{"Title":"Мои расходы","User":u,"Expenses":items,"Categories":cats,"Filter":map[string]string{"category":q.Get("category"),"from":q.Get("from"),"to":q.Get("to")}})
 }
 
 func (a *App) categories(userID int64) ([]category,error) {
@@ -80,7 +80,10 @@ func (a *App) updateExpense(w http.ResponseWriter,r *http.Request) {
 	if err:=r.ParseForm();err!=nil{a.renderError(w,400,"Некорректная форма");return}
 	amount,err:=strconv.ParseFloat(r.FormValue("amount"),64);desc:=strings.TrimSpace(r.FormValue("description"));date:=r.FormValue("date")
 	if err!=nil||amount<=0||desc==""||len(desc)>300||!validDate(date){a.renderError(w,400,"Проверьте сумму, описание и дату");return}
-	catID,_:=strconv.ParseInt(r.FormValue("category_id"),10,64)
+	catID,parseErr:=strconv.ParseInt(r.FormValue("category_id"),10,64)
+	if parseErr!=nil { a.renderError(w,400,"Некорректная категория"); return }
+	if catID>0 { var exists int; if err:=a.db.QueryRow("SELECT COUNT(*) FROM categories WHERE id=? AND user_id=?",catID,u.ID).Scan(&exists); err!=nil || exists==0 { a.renderError(w,400,"Неизвестная категория"); return } }
+	if amount>1e9 { a.renderError(w,400,"Слишком большая сумма"); return }
 	res,err:=a.db.Exec("UPDATE expenses SET amount=?,description=?,expense_date=?,category_id=? WHERE id=? AND user_id=?",amount,desc,date,nullInt(catID),id,u.ID)
 	if err!=nil{a.renderError(w,500,"Не удалось обновить расход");return};n,_:=res.RowsAffected();if n==0{a.notFound(w,r);return};http.Redirect(w,r,"/",http.StatusSeeOther)
 }
