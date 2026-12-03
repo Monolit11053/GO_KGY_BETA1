@@ -1,0 +1,4 @@
+{{define "layout-start"}}<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>{{.Title}} — Учёт трат</title><link rel="stylesheet" href="/static/style.css"></head><body>
+<header class="topbar"><a class="brand" href="/">Траты</a><nav><a href="/">Расходы</a><a href="/stats">Статистика</a><a href="/export.csv">Экспорт CSV</a><a href="/about">О проекте</a>{{if .User}}<form method="post" action="/logout" class="inline"><button class="link-button">Выйти</button></form>{{end}}</nav></header><main class="container">
+{{end}}{{define "layout-end"}}</main><footer>Учёт личных трат · Go + SQLite</footer></body></html>{{end}}
